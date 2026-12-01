@@ -9,7 +9,7 @@ Here we introduced a new type of Proplet plugin - WASI Security PEP (Policy Enfo
 
 One example, in line with the ABAC and NIST Zero Trust reference architecture, is a PEP that calls a PDP (Policy Decision Point) to get decisions on which capability is permitted or not, and based on that, determines the final WASI Security Policy. An example of such plugin is [THS Lightweight ABAC component's _WASI PEP_ plugin](https://github.com/elasticproject-eu/lw_abac_wasi_pep_docs) developed in ELASTIC project, which obtains authorization decisions from a remote PDP using [XACML / ACAL](https://www.oasis-open.org/tc-acal/) standard at OASIS for each capability, and is able to check periodically for changes in such decisions - and therefore in the WASI policy - over time; and if a change occurs while the workload is still running, it sends an alert to the container orchestrator to trigger a re-deployment of the workload with the new WASI policy.
 
-For brevity, we will refer to this type of plugin simply as *WASI PEP*.
+For brevity, we will refer to this type of plugin simply as _WASI PEP_.
 
 ## WASI PEP implementation
 
@@ -20,6 +20,7 @@ fn(config: &str, workload_meta: WasmWorkloadMetadata) -> Result<WasiSecurity>
 ```
 
 When a Propeller task is started, the Propeller passes the following arguments to the method:
+
 - `workload_meta` (workload metadata): task/workload `id`, `name`, `inputs` and `env` and optional `proplet_id` (as `worker_node_id` property in the structure) passed in a previous step that is the Propeller Task creation request (more info in the [API reference](/reference) ) as well. See also the section _WASI policy creation and enforcement workflow_ down below.
 - `config`: the JSON value of the `metadata.elastic.wasi_pep` property that was passed in a previous step that is the Propeller Task creation request (more info in the [API reference](/reference) and the section _WASI policy creation and enforcement workflow_ down below); typically, this would contain, in a plugin-specific format (e.g. JSON object), the requested permissions/capabilities for that task's workload, and some other useful subject/resource/action/environment attributes - not in the above `workload_meta` - that the PDP may need to evaluate its ABAC policy decisions for example;
 
@@ -32,7 +33,7 @@ Also for convenience, the plugin's log level should be configurable with `PROPLE
 The WASI PEP is deployed on a Proplet's host. Assuming the `PROPLET_PLUGIN_DIR` environment variable has been set for the Proplet to the plugin directory, the WASI PEP library (.so) shall be located at `$PROPLET_PLUGIN_DIR/libWasiSecurityPlugin.so`. In order to preserve the name (and version) of the plugin, it is recommended to create a symbolic link from that filename to the actual WASI PEP plugin's filename:
 
 ```sh
-$ cd $PROPLET_PLUGIN_DIR; ln -s libelastic_custom_wasi_sec_plugin-1.0.0.so libWasiSecurityPlugin.so
+cd $PROPLET_PLUGIN_DIR; ln -s libelastic_custom_wasi_sec_plugin-1.0.0.so libWasiSecurityPlugin.so
 ```
 
 Make sure the library file is readable by the Proplet process.
@@ -68,13 +69,15 @@ Technically, a plugin could take any form of input that can be serialized as JSO
 ### Prerequisites
 
 You need the following tools:
+
 - [yq](https://github.com/mikefarah/yq)
 - [jq](https://github.com/jqlang/jq)
 
 For example, on Ubuntu:
-```console
-$ sudo snap install yq
-$ sudo apt install jq
+
+```bash
+sudo snap install yq
+sudo apt install jq
 ```
 
 ### Calling the Manager API to create and start the task
@@ -82,22 +85,24 @@ $ sudo apt install jq
 Let's assume you create the WASI PEP input in the YAML file `wasi-pep-input.yaml`.
 
 ```bash
-$ export WASI_PEP_CONFIG_JSON=$(yq -o=json -I=0 ./wasi-pep-input.yaml)
+export WASI_PEP_CONFIG_JSON=$(yq -o=json -I=0 ./wasi-pep-input.yaml)
 
 # Set the MANAGER variable to your Propeller Manager URL
-$ export MANAGER=http://localhost:7070
-$ TASK_ID=$( curl -sS -X POST "$MANAGER/tasks" -H "Content-Type: application/json" -d "$(jq -n --arg config $WASI_PEP_CONFIG_JSON '{name: "fsprobe", metadata: {elastic: {wasi_pep: $config}}}')" | jq -r '.id')
+export MANAGER=http://localhost:7070
+
+TASK_ID=$( curl -sS -X POST "$MANAGER/tasks" -H "Content-Type: application/json" -d "$(jq -n --arg config $WASI_PEP_CONFIG_JSON '{name: "fsprobe", metadata: {elastic: {wasi_pep: $config}}}')" | jq -r '.id')
 
 # Upload your WASM binary (see examples at https://www.absmach.eu/docs/propeller/examples/wasi-security/) for this task
-$ curl -sS -X PUT "$MANAGER/tasks/$TASK_ID/upload" \
+curl -sS -X PUT "$MANAGER/tasks/$TASK_ID/upload" \
   -F "file=@/path/to/your/example.wasm"
-$ curl -sS -X POST "$MANAGER/tasks/$TASK_ID/start"
+
+curl -sS -X POST "$MANAGER/tasks/$TASK_ID/start"
 
 # Update an existing task the same way with `PUT /tasks/{TASK_ID}` — remember that `metadata` is replaced as a whole, so send every key you want to keep:
-$ curl -sS -X PUT "$MANAGER/tasks/${TASK_ID}" \
+curl -sS -X PUT "$MANAGER/tasks/${TASK_ID}" \
   -H "Content-Type: application/json" \
   -d "$(jq -n --arg config $WASI_PEP_CONFIG_JSON '{name: "fsprobe", metadata: {elastic: {wasi_pep: $config}}}')"
 
 # Read the input back:
-$ curl -sS "$MANAGER/tasks/${TASK_ID}" | jq -r '.metadata.elastic.wasi_pep'
+curl -sS "$MANAGER/tasks/${TASK_ID}" | jq -r '.metadata.elastic.wasi_pep'
 ```
