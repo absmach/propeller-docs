@@ -49,7 +49,7 @@ paths:
                   info:
                     type: object
                     properties:
-                      title:   { type: string }
+                      title: { type: string }
                       version: { type: string }
                       license: { type: string }
                   sdfThing:

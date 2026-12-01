@@ -66,20 +66,20 @@ Set this as a Cloudflare build variable so it is embedded into the static output
 
 ## Project structure
 
-| Path                             | Description                                 |
-| -------------------------------- | ------------------------------------------- |
-| `src/app/[[...slug]]/page.tsx`   | Docs page renderer (all routes)             |
-| `src/app/api/search/route.ts`    | Static search index route handler           |
-| `src/app/og/[...slug]/route.tsx` | OG image generation for docs pages          |
-| `src/app/llms-full.txt/route.ts` | LLM-readable full docs text                 |
-| `content/docs`                   | MDX source files                            |
-| `src/lib/source.ts`              | Fumadocs source adapter                     |
-| `src/lib/layout.shared.tsx`      | Shared layout options                       |
-| `content/openapi.yaml`           | OpenAPI spec (generates API docs)           |
-| `scripts/nest-static-export.mjs` | Moves static export under `/docs/propeller` |
-| `worker/index.ts`                | Cloudflare Worker: proxies `/docs/propeller/img/*` from R2, falls through to static assets otherwise |
+| Path                             | Description                                                                                                      |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `src/app/[[...slug]]/page.tsx`   | Docs page renderer (all routes)                                                                                  |
+| `src/app/api/search/route.ts`    | Static search index route handler                                                                                |
+| `src/app/og/[...slug]/route.tsx` | OG image generation for docs pages                                                                               |
+| `src/app/llms-full.txt/route.ts` | LLM-readable full docs text                                                                                      |
+| `content/docs`                   | MDX source files                                                                                                 |
+| `src/lib/source.ts`              | Fumadocs source adapter                                                                                          |
+| `src/lib/layout.shared.tsx`      | Shared layout options                                                                                            |
+| `content/openapi.yaml`           | OpenAPI spec (generates API docs)                                                                                |
+| `scripts/nest-static-export.mjs` | Moves static export under `/docs/propeller`                                                                      |
+| `worker/index.ts`                | Cloudflare Worker: proxies `/docs/propeller/img/*` from R2, falls through to static assets otherwise             |
 | `src/lib/remark-doc-images.ts`   | Remark plugin resolving markdown image paths (relative to their source file) to their R2-proxy URL at build time |
-| `scripts/publish-image.mjs`      | Maintainer-only: uploads a content image to R2 and purges its cache entry |
+| `scripts/publish-image.mjs`      | Maintainer-only: uploads a content image to R2 and purges its cache entry                                        |
 
 ## Learn More
 
