@@ -26,6 +26,7 @@
     "tee.mdx",
     "security.mdx",
     "wasi-security.mdx",
+    "wasi-pep.mdx",
     "migration-to-atom.mdx",
     "reference.mdx",
     "---Kubernetes---",
